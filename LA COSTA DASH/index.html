@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Costa — Project Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600&family=Lato:wght@400;700&family=Merriweather:wght@400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+
+<style>
+:root { color-scheme: dark; }
+html, body { margin:0; }
+body { font-family:'Lato', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+#dash-root {
+  --color-bg:#1E1A15; --color-panel:#28231C; --color-fg:#F3ECE2; --color-fg-muted:#B4A792;
+  --color-border-line:#3D352B; --color-ok:#9BAA6A; --color-warn:#D9A84A; --color-bad:#E0755F;
+  --font-anthropic-sans:'Lato', system-ui, sans-serif; --font-anthropic-serif:'Merriweather', Georgia, serif;
+  --cds-font-size-caption:12px; --cds-font-size-body:14px; --cds-font-size-heading:17px; --cds-font-size-title:30px;
+  --cds-font-weight-medium:700;
+  --cds-gap-xs:4px; --cds-gap-sm:8px; --cds-gap-md:14px; --cds-gap-lg:20px; --cds-gap-xl:28px;
+  --cds-pad-xs:4px; --cds-pad-sm:8px; --cds-pad-md:12px; --cds-pad-lg:18px; --cds-pad-xl:28px;
+  --cds-radius:8px;
+  --cds-text-secondary:#B4A792; --cds-chart-grid:#332C23; --cds-chart-axis:#55493A; --cds-chart-muted:#5B5246; --cds-chart-reference:#F3ECE2;
+  --cds-surface-popover:#2F2921; --cds-border:#4A4033; --cds-shadow-popover:0 4px 16px rgba(0,0,0,.4);
+  background:var(--color-bg); color:var(--color-fg); font-size:14px; line-height:1.45;
+  padding:clamp(16px, 4vw, 48px); max-width:1400px; margin:0 auto; min-height:100vh; box-sizing:border-box;
+}
+#dash-root:has(.lc.lc-light) { box-shadow:0 0 0 100vmax #FCF8F3; clip-path:inset(0 -100vmax); }
+body:has(.lc.lc-light) { background:#FCF8F3; }
+body:not(:has(.lc.lc-light)) { background:#1E1A15; }
+.lc-title, .lc-tile .num, .lc-table tr.lc-grp td { font-family:'Josefin Sans', var(--font-anthropic-serif); }
+.dash-select { font:inherit; font-size:13px; color:var(--color-fg); background-color:var(--color-panel); border:1px solid var(--color-border-line); border-radius:6px; padding:6px 10px; }
+.dash-skeleton { color:transparent !important; background:var(--color-border-line); border-radius:4px; }
+</style>
+
+<script>window.LC_DATA = {"tasks": [{"id": "PC-01", "track": "Pre-Construction", "title": "One controlled estimate", "requirement": "Reconcile Patrick's updated estimate / interiors links with the web workbook. Record the version, totals and open differences before release.", "lead": "Patrick", "support": "Cody supports", "timing": "Next review", "state": "Open handoff", "status": "Next review", "target": "", "proposed": "", "sources": "6"}, {"id": "PC-02", "track": "Pre-Construction", "title": "Quantities and scope coverage", "requirement": "Complete horizontal-improvement takeoffs; reconcile restaurant floor, foundation, roof and covered-exterior areas with Michael's diagram.", "lead": "Cody + Patrick", "support": "", "timing": "Before final trade pricing", "state": "", "status": "Gated", "target": "", "proposed": "", "sources": "12, 15"}, {"id": "PC-03", "track": "Pre-Construction", "title": "Restaurant pricing", "requirement": "Update kitchen, prep, bar and white-box quantities after design comments are incorporated. Keep unsettled scope as explicit allowances.", "lead": "Patrick", "support": "With Abby / Michael", "timing": "After revised layouts", "state": "", "status": "Gated", "target": "", "proposed": "", "sources": "6, 19"}, {"id": "PC-04", "track": "Pre-Construction", "title": "Interiors / equipment boundaries", "requirement": "Match installed finishes, kitchen equipment, loose furniture and OS&E to separate schedules. Remove omissions or double counts before bank reconciliation.", "lead": "Cody + Patrick", "support": "With Abby / Hailee", "timing": "Before budget sign-off", "state": "", "status": "Gated", "target": "", "proposed": "", "sources": "6, 7"}, {"id": "PC-05", "track": "Pre-Construction", "title": "Trade bids and savings", "requirement": "Confirm bid coverage, exclusions and quote validity. Log proposed savings separately; move approved changes into the live budget once.", "lead": "Cody", "support": "Patrick supports", "timing": "Before awards", "state": "Proposed lead", "status": "Gated", "target": "", "proposed": "Yes", "sources": "6"}, {"id": "PC-06", "track": "Pre-Construction", "title": "GC contract and schedule", "requirement": "Prepare the GC contract and a permit-linked construction schedule for lender review. Confirm duration, staffing / general conditions and start assumptions.", "lead": "Cody", "support": "Patrick supports", "timing": "Next review", "state": "Lender request", "status": "Next review", "target": "", "proposed": "Yes", "sources": "6, 7"}, {"id": "PC-07", "track": "Pre-Construction", "title": "Engineering / field readiness", "requirement": "Coordinate shoring, utility and grading interfaces with Michael and the designers. Capture Dec 2 cultural-meeting actions and monitoring / pre-grading requirements.", "lead": "Patrick + Cody", "support": "Michael coordinates", "timing": "Before bid lock and mobilization", "state": "", "status": "Gated", "target": "", "proposed": "Yes", "sources": "4, 15, 16"}, {"id": "PC-08", "track": "Pre-Construction", "title": "Insurance and mobilization", "requirement": "Close Cavignac's missing quote inputs with Lindsay. Confirm coverage, site logistics, temporary services and start authorization before mobilizing.", "lead": "Cody", "support": "Lindsay decisions", "timing": "Before notice to proceed", "state": "", "status": "Gated", "target": "", "proposed": "Yes", "sources": "11, 16"}, {"id": "P-01", "track": "Permits & Civil", "title": "Rough grading / SSO close-out", "requirement": "Track Planning, Fire and Engineering review of the uploaded SSO and revised plan; obtain written conditions / approvals and the permit issuance record.", "lead": "Michael", "support": "Brian / Jesse", "timing": "In review", "state": "Upload confirmed", "status": "In review", "target": "", "proposed": "", "sources": "3"}, {"id": "P-02", "track": "Permits & Civil", "title": "Full Phase II and CGP", "requirement": "Capture outcomes from the scheduled Dec 2 meeting, close reference-report needs and coordinate full report / Controlled Grading Procedure delivery.", "lead": "Destiny", "support": "Michael; Cody support", "timing": "Dec 18 target", "state": "Outcome pending", "status": "Dated", "target": "2026-12-18", "proposed": "", "sources": "4, 5"}, {"id": "P-03", "track": "Permits & Civil", "title": "Cultural agreements / monitors", "requirement": "Confirm the current Pre-Excavation Agreement, reviewer comments, monitoring scope and pre-grading requirements. Obtain required approvals before field work.", "lead": "Michael", "support": "Destiny / Dudek / Tribes", "timing": "Before grading", "state": "Confirm status", "status": "Needs confirmation", "target": "", "proposed": "", "sources": "4, 15, 16"}, {"id": "P-04", "track": "Permits & Civil", "title": "Stormwater / infiltration", "requirement": "Route Omega's delivered base file and test report to Steve Norris; close geotechnical / City review and SWMM requirements before finalizing the civil design.", "lead": "Michael", "support": "Omega / geotech", "timing": "Package received", "state": "Acceptance open", "status": "In review", "target": "", "proposed": "", "sources": "13, 16"}, {"id": "P-05", "track": "Permits & Civil", "title": "Shoring design package", "requirement": "Confirm wall sections, civil elevations and geotechnical inputs; verify consultant scope and issue a coordinated basis for pricing and permit revisions.", "lead": "Michael + Patrick", "support": "Civil / geotech", "timing": "Before bid lock", "state": "Verify delivery", "status": "Needs confirmation", "target": "", "proposed": "", "sources": "15, 16"}, {"id": "P-06", "track": "Permits & Civil", "title": "Fire, water and dry utilities", "requirement": "Reconcile main / meter / backflow / FDC locations with civil, landscape and utility clearances. Confirm electrical and gas loads with FARD and T-DUG / SDG&E.", "lead": "Patrick + Michael", "support": "Omega / consultants", "timing": "Before final site coordination", "state": "", "status": "Gated", "target": "", "proposed": "", "sources": "15, 16, 17"}, {"id": "P-07", "track": "Permits & Civil", "title": "Permit packages and sequence", "requirement": "Close the precise-grading and building response matrices; confirm resubmittal contents and City receipts. Reconfirm rough-grading / Sub C sequencing with Planning.", "lead": "Michael / Ivan", "support": "Consultant team", "timing": "Dates to confirm", "state": "No issuance verified", "status": "Needs confirmation", "target": "", "proposed": "", "sources": "15, 16"}, {"id": "D-01", "track": "Design", "title": "Restaurant and Building A", "requirement": "Finish both, not just the restaurant. Consolidate kitchen / prep / bar input, seating, covered dining and dimensional coordination into the current set.", "lead": "Abby / Michael", "support": "Eric R / Ivan", "timing": "Dec 1 target passed", "state": "Confirm completion", "status": "Past target", "target": "2026-12-01", "proposed": "", "sources": "1, 2, 19"}, {"id": "D-02", "track": "Design", "title": "Engineering handoff", "requirement": "Share the current Revit model with Eric and issue coordinated all-building backgrounds. Confirm receipt and identify every outstanding engineering input.", "lead": "Michael / Ivan", "support": "Abby / Eric R", "timing": "Dec 2 target", "state": "Receipt unverified", "status": "Past target", "target": "2026-12-02", "proposed": "", "sources": "1, 20"}, {"id": "D-03", "track": "Design", "title": "Sub C review package", "requirement": "Complete the site plan, plans, elevations and change narrative, coordinated with civil and landscape. Resolve internal comments before a City release.", "lead": "Michael / Ivan", "support": "Eric R / Abby", "timing": "Friday, Dec 4", "state": "Internal review", "status": "Dated", "target": "2026-12-04", "proposed": "", "sources": "1, 2, 16"}, {"id": "D-04", "track": "Design", "title": "Dec 2 site comments", "requirement": "Review proposed 6-inch elevation changes, utility relocation, revised ADA route, planter and curb geometry with civil before incorporating them.", "lead": "Ivan / Michael", "support": "Eric R / Omega", "timing": "Next revision", "state": "Review required", "status": "Next review", "target": "", "proposed": "", "sources": "17"}, {"id": "D-05", "track": "Design", "title": "Dec 2 Bungalow A / B comments", "requirement": "Resolve outdoor-shower separation, door / accessible-route details, spa specification / height and the last-unit balcony. Confirm code and structural implications.", "lead": "Abby / Hailee", "support": "Eric R / Rory", "timing": "Next revision", "state": "Review questions", "status": "Next review", "target": "", "proposed": "Yes", "sources": "18"}, {"id": "D-06", "track": "Design", "title": "Structural design closure", "requirement": "Have Patterson resolve gable-end shear / frame options and the open-air upper level. Incorporate engineered decisions, not preliminary seismic markups.", "lead": "Patrick / Michael", "support": "Patterson / Eric R", "timing": "Before coordinated permit release", "state": "", "status": "Gated", "target": "", "proposed": "", "sources": "14, 16"}, {"id": "D-07", "track": "Design", "title": "Interiors documentation / quantities", "requirement": "Complete Building A interior elevations, reflected ceiling plans and unit / restaurant specifications and takeoffs. Rory confirms Bungalow A layout.", "lead": "Abby / Hailee", "support": "Rory decisions", "timing": "Before final cost / design lock", "state": "", "status": "Gated", "target": "", "proposed": "", "sources": "2"}, {"id": "D-08", "track": "Design", "title": "Separate unit presentations", "requirement": "Keep Building A and Building B plans / renderings clearly separated; update visuals to match the latest reviewed model and material direction.", "lead": "Hailee / Abby", "support": "Ivan supports", "timing": "After plan coordination", "state": "", "status": "Gated", "target": "", "proposed": "", "sources": "2"}, {"id": "F-01", "track": "Financing", "title": "Bank budget and pro forma", "requirement": "Reconcile totals, qualifying costs, loan amount, fund-control / closing fees, PM fee and interiors classifications. Kevin's revised interest reserve now ties per Patrick Ross; other differences remain.", "lead": "Lindsay / Patrick Ross", "support": "Cody + Patrick Coyle costs", "timing": "Before bank / model sign-off", "state": "", "status": "Gated", "target": "", "proposed": "", "sources": "7"}, {"id": "F-02", "track": "Financing", "title": "Loan terms and eligible costs", "requirement": "Obtain written confirmation of loan size, rate, fees, eligible-cost treatment and equity requirement before updating the agreed financing assumptions.", "lead": "Lindsay", "support": "Kevin / Chris", "timing": "Next lender follow-up", "state": "", "status": "Next review", "target": "", "proposed": "", "sources": "7"}, {"id": "F-03", "track": "Financing", "title": "Paid-to-date / QB reconciliation", "requirement": "Reconcile bank budget lines to actual transactions. Confirm contingency, cultural costs, staffing / precon / PM mapping and accounting treatment with supporting detail.", "lead": "Karen Bates", "support": "Ivan / Lindsay", "timing": "Before final lender evidence", "state": "", "status": "Gated", "target": "", "proposed": "", "sources": "9, 10"}, {"id": "F-04", "track": "Financing", "title": "Prefunded costs / cash flow", "requirement": "Reconcile the prefunded-cost ledger to invoices, payment evidence and closing records. Update cash-flow paid-to-date cells from verified transactions.", "lead": "Karen + Ivan", "support": "Lindsay review", "timing": "Before equity verification", "state": "", "status": "Gated", "target": "", "proposed": "", "sources": "9, 10"}, {"id": "F-05", "track": "Financing", "title": "Lender portal / title", "requirement": "Confirm title upload and First American acceptance. Ivan reports the balance sheet under Spent to Date; verify its version and the reconciled pro forma / budget links.", "lead": "Ivan", "support": "Lindsay / title team", "timing": "Next review", "state": "Verify live versions", "status": "Needs confirmation", "target": "", "proposed": "", "sources": "7, 8"}], "milestones": [{"order": "1", "milestone": "All-building engineering handoff", "timing": "Dec 2 target", "date": "2026-12-02", "status": "Past target", "result": "Current set and model issued to engineering, including Building A. Completion not verified."}, {"order": "2", "milestone": "Sub C internal review set", "timing": "Friday, Dec 4", "date": "2026-12-04", "status": "Dated", "result": "Complete coordinated review package. Internal review target, not a confirmed City submittal."}, {"order": "3", "milestone": "Full Phase II / CGP package", "timing": "Dec 18 target", "date": "2026-12-18", "status": "Dated", "result": "Full assessment and Controlled Grading Procedure ready for submittal / review. Approval is a separate step."}, {"order": "4", "milestone": "Rough-grading permit", "timing": "Date to be confirmed", "date": "", "status": "Needs confirmation", "result": "Full cultural and City close-out. SSO / revised plan upload and routing confirmed; issuance is not."}, {"order": "5", "milestone": "Bank / model agreement", "timing": "Before financing sign-off", "date": "", "status": "Gated", "result": "Resolve loan amount, cost allocations, fees and qualifying costs; release one reconciled version."}, {"order": "6", "milestone": "Construction release", "timing": "Gate-based; no date set", "date": "", "status": "Gated", "result": "Required permits, coordinated bid scope, GC contract, insurance and funding authorization in place."}], "goals": [{"goal": "Permit-ready site", "success": "Cultural deliverables and departmental conditions closed, with written approvals for the intended work."}, {"goal": "Coordinated design", "success": "Restaurant, Buildings A/B, site and consultant backgrounds match the same approved design decisions."}, {"goal": "Reliable construction costs", "success": "Cody and Patrick maintain a scope-complete estimate, bid coverage and a traceable savings / change log."}, {"goal": "Financing-ready package", "success": "Bank budget, pro forma and paid-to-date reports reconcile, with supporting invoices and payment evidence."}], "decisions": [{"decision": "Approve a common design / scope basis for restaurant, Building A and the Dec 2 unit / site questions.", "owner": "Lindsay / Rory", "with": "With design team"}, {"decision": "Confirm the loan amount and whether the PM fee stays in the financing model; then authorize model reconciliation.", "owner": "Lindsay", "with": "With Kevin / Patrick Ross"}, {"decision": "Confirm GC contract / insurance inputs and the permit-linked start assumptions, rather than a speculative start date.", "owner": "Lindsay / Cody", "with": "With Patrick Coyle"}, {"decision": "Confirm the starred responsibility splits and Cody's Dec 10–11 coverage.", "owner": "Lindsay / Cody / Patrick Coyle", "with": "Cody listed out Dec 10–11 in the Nov 30 staffing deck"}]};</script>
+
+<script>
+(() => {
+  const DATA = window.LC_DATA;
+  const calcs = {}, draws = {}, onData = [];
+  const ok = (rows) => ({ status: 'ok', data: rows, refreshing: false, truncated: false, meta: null });
+  window.dash = {
+    colors: ['#454C22', '#1E3C75', '#83663A', '#C9A97A'],
+    calc(id, spec) { calcs[id] = spec; },
+    data(id) {
+      if (DATA[id]) return ok(DATA[id]);
+      if (calcs[id]) return ok(calcs[id].fn(...calcs[id].inputs.map((i) => DATA[i] || []), ));
+      return { status: 'missing', data: [] };
+    },
+    onData(fn) { onData.push(fn); fn(); },
+    draw(name, fn) {
+      if (fn) { draws[name] = fn; return; }
+      if (!draws[name]) return;
+      document.querySelectorAll(`[data-draw="${name}"]`).forEach((el) => draws[name](el));
+    },
+    params() { return {}; }, setParams() {}, resetParams() {}, setLink() {}, refresh() {}
+  };
+  window.__lcRunAll = () => {
+    onData.forEach((f) => f());
+    Object.keys(draws).forEach((n) => window.dash.draw(n));
+  };
+  let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { window.dash.draw('timeline'); window.dash.draw('bytrack'); }, 120); });
+})();
+</script>
+
+</head>
+<body>
+<div id="dash-root">
+<style>
+.lc { --lc-olive:#454C22; --lc-navy:#1E3C75; --lc-walnut:#83663A; --lc-gold:#C9A97A; display:flex; flex-direction:column; gap:var(--cds-gap-xl); }
+.lc.lc-light {
+  color-scheme: light;
+  --color-bg:#FCF8F3; --color-panel:#FFFFFF; --color-fg:#2A1E0F; --color-fg-muted:#6E5D48;
+  --color-border-line:#E6DCCB; --color-bad:#B0412E; --color-warn:#B7862B; --color-ok:#5C6B2E;
+  --cds-text-secondary:#6E5D48; --cds-chart-grid:#EEE6D8; --cds-chart-axis:#CDBFA8;
+  --cds-chart-muted:#D3C7B4; --cds-chart-reference:#2A1E0F;
+  --cds-surface-popover:#FFFFFF; --cds-border:#E6DCCB; --cds-shadow-popover:0 4px 16px rgba(42,30,15,.12);
+  color:var(--color-fg); background:var(--color-bg);
+}
+#dash-root:has(.lc.lc-light) { background:#FCF8F3; color:#2A1E0F; color-scheme:light; }
+.lc-headrow { display:flex; justify-content:space-between; align-items:flex-start; gap:var(--cds-gap-md); }
+.lc-theme { font:inherit; font-size:var(--cds-font-size-caption); color:var(--color-fg); background:var(--color-panel); border:1px solid var(--color-border-line); border-radius:999px; padding:4px 12px; cursor:pointer; white-space:nowrap; }
+.lc-theme:hover { border-color:var(--lc-walnut); }
+.lc .lc-to-light { display:none; }
+.lc:not(.lc-light) .lc-to-light { display:inline; }
+.lc:not(.lc-light) .lc-to-dark { display:none; }
+.lc-eyebrow { font-size:var(--cds-font-size-caption); letter-spacing:.14em; text-transform:uppercase; color:var(--lc-walnut); margin:0; }
+.lc-title { font-family:var(--font-anthropic-serif); font-weight:400; font-size:var(--cds-font-size-title); margin:var(--cds-gap-xs) 0 var(--cds-gap-sm); }
+.lc-lede { margin:0; max-width:62rem; line-height:1.5; }
+.lc-lede b { font-variant-numeric:tabular-nums; }
+.lc-h { font-size:var(--cds-font-size-heading); font-weight:var(--cds-font-weight-medium); margin:0 0 var(--cds-gap-xs); }
+.lc-sub { font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); margin:0 0 var(--cds-gap-md); }
+.lc-card { background:var(--color-panel); border:1px solid var(--color-border-line); border-radius:var(--cds-radius); padding:var(--cds-pad-lg); min-width:0; }
+.lc-tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:var(--cds-gap-md); }
+.lc-tile { border-top:3px solid var(--lc-c, var(--color-border-line)); }
+.lc-tile .lbl { font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); margin:0; }
+.lc-tile .num { font-family:var(--font-anthropic-serif); font-weight:400; font-size:2.2rem; line-height:1.1; font-variant-numeric:tabular-nums; margin:var(--cds-gap-xs) 0; }
+.lc-tile .note { font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); margin:0; }
+.lc-two { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); gap:var(--cds-gap-md); }
+.lc-chart { position:relative; min-height:200px; }
+.lc-chart svg { display:block; width:100%; }
+.lc-chart .axis text { fill:var(--cds-text-secondary); font-size:var(--cds-font-size-caption); }
+.lc-chart .axis path, .lc-chart .axis line { stroke:var(--cds-chart-axis); }
+.lc-chart .grid line { stroke:var(--cds-chart-grid); }
+.lc-tip { position:absolute; pointer-events:none; background:var(--cds-surface-popover); border:1px solid var(--cds-border); box-shadow:var(--cds-shadow-popover); border-radius:var(--cds-radius); padding:var(--cds-pad-sm) var(--cds-pad-md); font-size:var(--cds-font-size-caption); max-width:260px; z-index:5; }
+.lc-tip .t { font-weight:var(--cds-font-weight-medium); }
+.lc-tip .s { color:var(--cds-text-secondary); }
+.lc-legend { display:flex; flex-wrap:wrap; gap:var(--cds-gap-sm) var(--cds-gap-md); font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); margin-top:var(--cds-gap-sm); }
+.lc-legend span::before { content:""; display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; vertical-align:-1px; background:var(--sw); }
+.lc-alert { border-left:3px solid var(--color-warn); background:var(--color-panel); padding:var(--cds-pad-md) var(--cds-pad-lg); border-radius:var(--cds-radius); margin:0; }
+.lc-filters { display:flex; flex-wrap:wrap; gap:var(--cds-gap-sm); align-items:center; margin-bottom:var(--cds-gap-md); }
+.lc-filters .cnt { font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); margin-left:auto; }
+.lc-tablewrap { overflow-x:auto; }
+.lc-table { width:100%; border-collapse:collapse; font-size:var(--cds-font-size-body); }
+.lc-table th { text-align:left; font-size:var(--cds-font-size-caption); font-weight:var(--cds-font-weight-medium); color:var(--color-fg-muted); text-transform:uppercase; letter-spacing:.06em; padding:var(--cds-pad-sm); border-bottom:2px solid var(--lc-navy); white-space:nowrap; }
+.lc-table td { padding:var(--cds-pad-sm); border-bottom:1px solid var(--color-border-line); vertical-align:top; }
+.lc-table .req { font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); margin-top:2px; line-height:1.4; }
+.lc-table .mono { font-variant-numeric:tabular-nums; white-space:nowrap; color:var(--lc-walnut); font-weight:var(--cds-font-weight-medium); }
+.lc-pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:var(--cds-font-size-caption); white-space:nowrap; border:1px solid var(--pc); color:var(--color-fg); }
+.lc-pill::before { content:""; display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--pc); margin-right:6px; vertical-align:1px; }
+.lc-star { color:var(--lc-walnut); }
+.lc-table tr.lc-grp td { padding:var(--cds-pad-lg) var(--cds-pad-sm) var(--cds-pad-xs); font-family:var(--font-anthropic-serif); font-size:var(--cds-font-size-heading); color:var(--lc-olive); border-bottom:2px solid var(--lc-olive); }
+.lc-table tbody tr.lc-grp:first-child td { padding-top:var(--cds-pad-sm); }
+.lc-grp-btn { all:unset; cursor:pointer; display:flex; align-items:center; gap:var(--cds-gap-sm); width:100%; font:inherit; color:inherit; }
+.lc-grp-btn:focus-visible { outline:2px solid var(--lc-walnut); outline-offset:2px; border-radius:4px; }
+.lc-caret { display:inline-block; width:1em; transition:transform .15s; }
+.lc-grp-btn[aria-expanded="false"] .lc-caret { transform:rotate(-90deg); }
+.lc-grp-hint { margin-left:auto; font-family:var(--font-anthropic-sans); font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); }
+.lc-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--cds-gap-md); }
+.lc-list li { border-left:3px solid var(--lc-olive); padding-left:var(--cds-pad-md); }
+.lc-list .who { font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); margin-top:2px; }
+.lc-goals { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:var(--cds-gap-md); }
+.lc-goal h4 { margin:0 0 var(--cds-gap-xs); font-size:var(--cds-font-size-body); font-weight:var(--cds-font-weight-medium); color:var(--lc-olive); }
+.lc-goal p { margin:0; font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); line-height:1.45; }
+.lc-ms { display:flex; flex-direction:column; gap:var(--cds-gap-sm); }
+.lc-ms-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:var(--cds-gap-sm); padding-bottom:var(--cds-gap-sm); border-bottom:1px solid var(--color-border-line); }
+.lc-ms-row .n { font-weight:var(--cds-font-weight-medium); }
+.lc-ms-row .r { font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); line-height:1.4; }
+.lc-ms-row .when { font-size:var(--cds-font-size-caption); text-align:right; white-space:nowrap; }
+.lc-foot { font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); margin:0; }
+</style>
+
+<div class="lc lc-light">
+  <header id="top">
+    <div class="lc-headrow">
+      <p class="lc-eyebrow">The Brown Studio · 516 La Costa Avenue</p>
+      <button type="button" class="lc-theme" id="theme-toggle" aria-label="Switch color mode"><span class="lc-to-dark">◐ Dark mode</span><span class="lc-to-light">☀ Light mode</span></button>
+    </div>
+    <h1 class="lc-title">La Costa — Project Dashboard</h1>
+    <p class="lc-lede">Per the Dec 2 coordination plan, <b data-draw="s-past" data-source="summary" data-field="past" data-row="0" class="dash-skeleton">—</b> of <b data-draw="s-total" data-source="summary" data-field="total" data-row="0" class="dash-skeleton">—</b> tasks are past their target date, <b data-draw="s-dated" data-source="summary" data-field="dated" data-row="0" class="dash-skeleton">—</b> have a set date ahead, and <b data-draw="s-confirm" data-source="summary" data-field="confirm" data-row="0" class="dash-skeleton">—</b> need their status confirmed. Construction release remains gate-based with no date set.</p>
+  </header>
+
+  <section id="kpis" class="lc-tiles">
+    <div class="lc-card lc-tile" style="--lc-c:var(--color-bad)">
+      <p class="lbl">Past target</p>
+      <p class="num" data-draw="k-past" data-source="summary" data-field="past" data-row="0">—</p>
+      <p class="note">Target date passed, completion unverified</p>
+    </div>
+    <div class="lc-card lc-tile" style="--lc-c:var(--lc-navy)">
+      <p class="lbl">Dated, upcoming</p>
+      <p class="num" data-draw="k-dated" data-source="summary" data-field="dated" data-row="0">—</p>
+      <p class="note">Sub C set Dec 4 · Phase II / CGP Dec 18</p>
+    </div>
+    <div class="lc-card lc-tile" style="--lc-c:var(--lc-gold)">
+      <p class="lbl">Needs confirmation</p>
+      <p class="num" data-draw="k-confirm" data-source="summary" data-field="confirm" data-row="0">—</p>
+      <p class="note">Status or delivery not established</p>
+    </div>
+    <div class="lc-card lc-tile" style="--lc-c:var(--lc-olive)">
+      <p class="lbl">In review</p>
+      <p class="num" data-draw="k-review" data-source="summary" data-field="review" data-row="0">—</p>
+      <p class="note">With City or consultants</p>
+    </div>
+    <div class="lc-card lc-tile" style="--lc-c:var(--lc-walnut)">
+      <p class="lbl">At next review</p>
+      <p class="num" data-draw="k-next" data-source="summary" data-field="next" data-row="0">—</p>
+      <p class="note">Open items for the next meeting / revision</p>
+    </div>
+    <div class="lc-card lc-tile" style="--lc-c:var(--cds-chart-muted)">
+      <p class="lbl">Gated</p>
+      <p class="num" data-draw="k-gated" data-source="summary" data-field="gated" data-row="0">—</p>
+      <p class="note">Waiting on an upstream step</p>
+    </div>
+  </section>
+
+  <p class="lc-alert" id="coverage-alert"><b>Staffing:</b> Cody is listed out Dec 10–11 in the Nov 30 staffing deck — confirm Pre-Construction coverage before then.</p>
+
+  <section class="lc-two">
+    <div class="lc-card" id="timeline">
+      <h2 class="lc-h">December timeline</h2>
+      <p class="lc-sub">Dated milestones and task targets; dashed line is today</p>
+      <div class="lc-chart" data-draw="timeline" data-source="milestones tasks"></div>
+      <div class="lc-legend"><span style="--sw:var(--color-bad)">Past target</span><span style="--sw:var(--lc-navy)">Upcoming</span></div>
+    </div>
+    <div class="lc-card" id="by-track">
+      <h2 class="lc-h">Task status by track</h2>
+      <p class="lc-sub">Number of tasks in each status, per workstream</p>
+      <div class="lc-chart" data-draw="bytrack" data-source="by_track"></div>
+      <div class="lc-legend">
+        <span style="--sw:var(--color-bad)">Past target</span>
+        <span style="--sw:var(--lc-navy)">Dated</span>
+        <span style="--sw:var(--lc-gold)">Needs confirmation</span>
+        <span style="--sw:var(--lc-olive)">In review</span>
+        <span style="--sw:var(--lc-walnut)">Next review</span>
+        <span style="--sw:var(--cds-chart-muted)">Gated</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="lc-card" id="milestones">
+    <h2 class="lc-h">Milestones</h2>
+    <p class="lc-sub">Parallel tracks, not a committed construction-start schedule</p>
+    <div class="lc-ms" data-draw="milestones" data-source="milestones"></div>
+  </section>
+
+  <section class="lc-card" id="tasks">
+    <h2 class="lc-h">Task register</h2>
+    <p class="lc-sub"><span class="lc-star">*</span> Proposed lead assignment</p>
+    <div class="lc-filters">
+      <select class="dash-select" id="f-track" aria-label="Track">
+        <option value="">All tracks</option>
+        <option>Pre-Construction</option>
+        <option>Permits &amp; Civil</option>
+        <option>Design</option>
+        <option>Financing</option>
+      </select>
+      <select class="dash-select" id="f-status" aria-label="Status">
+        <option value="">All statuses</option>
+        <option>Past target</option>
+        <option>Dated</option>
+        <option>Needs confirmation</option>
+        <option>In review</option>
+        <option>Next review</option>
+        <option>Gated</option>
+      </select>
+      <span class="cnt" data-draw="taskcount"></span>
+    </div>
+    <div class="lc-tablewrap">
+      <table class="lc-table" data-source="tasks" data-row-key="id">
+        <thead><tr>
+          <th data-field="id">ID</th>
+          <th data-field="title">Task / completion requirement</th>
+          <th data-field="lead">Lead</th>
+          <th data-field="support">Support</th>
+          <th data-field="timing">Timing</th>
+          <th data-field="status">Status</th>
+        </tr></thead>
+        <tbody data-draw="tasks"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="lc-two">
+    <div class="lc-card" id="decisions">
+      <h2 class="lc-h">Decisions to close at next review</h2>
+      <p class="lc-sub">Owner decisions blocking reconciliation and release</p>
+      <ul class="lc-list" data-draw="decisions" data-source="decisions"></ul>
+    </div>
+    <div class="lc-card" id="goals">
+      <h2 class="lc-h">Goals</h2>
+      <p class="lc-sub">What success looks like</p>
+      <div class="lc-goals" data-draw="goals" data-source="goals"></div>
+    </div>
+  </section>
+
+  <p class="lc-foot">Source: La Costa Tasks, Goals &amp; Milestones — working coordination plan, Dec 2, 2026. Permits: Rough grading LDEV-040567-2026 · Precise grading LDEV-021194-2022 · Building BLDC-040303-2026. Status groups condense each task's timing / state from the plan.</p>
+</div>
+
+<script>
+window.LC_COLORS = {
+  'Past target':'var(--color-bad)', 'Dated':'var(--lc-navy)', 'Needs confirmation':'var(--lc-gold)',
+  'In review':'var(--lc-olive)', 'Next review':'var(--lc-walnut)', 'Gated':'var(--cds-chart-muted)'
+};
+window.LC_ORDER = ['Past target','Dated','Needs confirmation','In review','Next review','Gated'];
+window.LC_TRACKS = ['Pre-Construction','Permits & Civil','Design','Financing'];
+window.lcFilter = {track:'', status:''};
+window.lcCollapsed = new Set();
+
+dash.calc('summary', {
+  title: 'Task status counts',
+  description: 'Counts of plan tasks in each status group.',
+  inputs: ['tasks'],
+  fn: (tasks) => {
+    const c = (s) => tasks.filter((t) => t.status === s).length;
+    return [{ total: tasks.length, past: c('Past target'), dated: c('Dated'), confirm: c('Needs confirmation'),
+      review: c('In review'), next: c('Next review'), gated: c('Gated') }];
+  }
+});
+
+dash.calc('by_track', {
+  title: 'Task status by track',
+  description: 'Number of tasks per track and status group.',
+  inputs: ['tasks'],
+  fn: (tasks) => {
+    const out = [];
+    const tracks = ['Pre-Construction','Permits & Civil','Design','Financing'];
+    const statuses = ['Past target','Dated','Needs confirmation','In review','Next review','Gated'];
+    tracks.forEach((track) => statuses.forEach((status) => {
+      out.push({ track, status, n: tasks.filter((t) => t.track === track && t.status === status).length });
+    }));
+    return out;
+  }
+});
+</script>
+
+<script>
+// Summary numbers
+[['s-past','past'],['s-total','total'],['s-dated','dated'],['s-confirm','confirm'],
+ ['k-past','past'],['k-dated','dated'],['k-confirm','confirm'],['k-review','review'],['k-next','next'],['k-gated','gated']]
+.forEach(([name, field]) => {
+  dash.draw(name, (el) => {
+    const s = dash.data('summary');
+    if (s.status === 'loading') { el.classList.add('dash-skeleton'); return; }
+    el.classList.remove('dash-skeleton');
+    el.textContent = (s.status === 'ok' && s.data && s.data[0]) ? String(s.data[0][field]) : '—';
+  });
+});
+</script>
+
+<script>
+// Color mode: light by default, remembered per viewer
+(() => {
+  const roots = document.querySelectorAll('.lc');
+  let mode = 'light';
+  try { mode = localStorage.getItem('lc-mode') || 'light'; } catch (e) {}
+  const setClass = () => roots.forEach((r) => r.classList.toggle('lc-light', mode === 'light'));
+  const apply = () => { setClass(); dash.draw('timeline'); dash.draw('bytrack'); };
+  if (mode !== 'light') setClass();
+  document.querySelectorAll('#theme-toggle').forEach((b) => b.addEventListener('click', () => {
+    mode = mode === 'light' ? 'dark' : 'light';
+    try { localStorage.setItem('lc-mode', mode); } catch (e) {}
+    apply();
+  }));
+})();
+
+// Filters: listen only, then redraw the table drawings
+document.querySelectorAll('#f-track').forEach((sel) => sel.addEventListener('change', () => {
+  window.lcFilter.track = sel.value; dash.draw('tasks'); dash.draw('taskcount');
+}));
+document.querySelectorAll('#f-status').forEach((sel) => sel.addEventListener('change', () => {
+  window.lcFilter.status = sel.value; dash.draw('tasks'); dash.draw('taskcount');
+}));
+
+window.lcFiltered = () => {
+  const t = dash.data('tasks');
+  if (t.status !== 'ok') return null;
+  return t.data.filter((r) => (!window.lcFilter.track || r.track === window.lcFilter.track) &&
+                              (!window.lcFilter.status || r.status === window.lcFilter.status));
+};
+
+dash.draw('taskcount', (el) => {
+  const rows = window.lcFiltered();
+  const all = dash.data('tasks');
+  el.textContent = rows ? `Showing ${rows.length} of ${all.data.length} tasks` : '';
+});
+
+dash.draw('tasks', (tb) => {
+  const t = dash.data('tasks');
+  tb.replaceChildren();
+  if (t.status !== 'ok') {
+    const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 6;
+    td.textContent = t.status === 'error' ? 'Task list failed to load.' : 'Loading…';
+    return;
+  }
+  const rows = window.lcFiltered();
+  if (!rows.length) {
+    const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 6;
+    td.textContent = 'No tasks match these filters.'; return;
+  }
+  let lastTrack = null;
+  window.LC_TRACKS.flatMap((tk) => rows.filter((r) => r.track === tk)).forEach((r) => {
+    if (r.track !== lastTrack) {
+      lastTrack = r.track;
+      const gr = tb.insertRow(); gr.className = 'lc-grp';
+      const gc = gr.insertCell(); gc.colSpan = 6;
+      const open = !window.lcCollapsed.has(r.track);
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'lc-grp-btn';
+      btn.setAttribute('aria-expanded', String(open));
+      const car = document.createElement('span'); car.className = 'lc-caret'; car.textContent = '▾';
+      const nm = document.createElement('span'); nm.textContent = r.track;
+      const hint = document.createElement('span'); hint.className = 'lc-grp-hint'; hint.textContent = open ? 'Collapse' : 'Expand';
+      btn.append(car, nm, hint);
+      const tk = r.track;
+      btn.addEventListener('click', () => {
+        if (window.lcCollapsed.has(tk)) window.lcCollapsed.delete(tk); else window.lcCollapsed.add(tk);
+        dash.draw('tasks');
+      });
+      gc.append(btn);
+    }
+    const tr = tb.insertRow();
+    tr.dataset.key = r.id;
+    if (window.lcCollapsed.has(r.track)) tr.hidden = true;
+    const id = tr.insertCell(); id.className = 'mono'; id.textContent = r.id;
+    const ti = tr.insertCell();
+    const h = document.createElement('div'); h.style.fontWeight = 'var(--cds-font-weight-medium)'; h.textContent = r.title;
+    const q = document.createElement('div'); q.className = 'req'; q.textContent = r.requirement + (r.sources ? `  [${r.sources}]` : '');
+    ti.append(h, q);
+    const le = tr.insertCell(); le.textContent = r.lead;
+    if (r.proposed === 'Yes') { const s = document.createElement('span'); s.className = 'lc-star'; s.textContent = '*'; le.append(s); }
+    tr.insertCell().textContent = r.support || '—';
+    const tm = tr.insertCell(); tm.textContent = r.timing;
+    if (r.state) { const d = document.createElement('div'); d.className = 'req'; d.textContent = r.state; tm.append(d); }
+    const st = tr.insertCell(); const p = document.createElement('span'); p.className = 'lc-pill';
+    p.style.setProperty('--pc', window.LC_COLORS[r.status] || 'var(--cds-chart-muted)'); p.textContent = r.status; st.append(p);
+  });
+});
+</script>
+
+<script>
+// Status by track — horizontal stacked bars
+dash.draw('bytrack', (el) => {
+  const d = dash.data('by_track');
+  el.replaceChildren();
+  if (d.status !== 'ok' || !d.data) {
+    el.textContent = d.status === 'error' ? 'Chart failed to load.' : (d.status === 'loading' ? '' : '—');
+    if (d.status === 'loading') el.classList.add('dash-skeleton'); return;
+  }
+  el.classList.remove('dash-skeleton');
+  const order = window.LC_ORDER, tracks = window.LC_TRACKS;
+  const W = el.clientWidth || 400, rowH = 34, m = {t: 4, r: 28, b: 22, l: 0};
+  const svg = d3.select(el).append('svg').attr('role','img')
+    .attr('aria-label','Stacked bars of task counts by status for each track');
+  const tmp = svg.append('g').attr('class','axis');
+  let lw = 0; tracks.forEach((t) => { const x = tmp.append('text').text(t); lw = Math.max(lw, x.node().getComputedTextLength()); });
+  tmp.remove(); m.l = Math.ceil(lw) + 10;
+  const H = m.t + m.b + rowH * tracks.length;
+  svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+  const totals = tracks.map((t) => d3.sum(d.data.filter((r) => r.track === t), (r) => r.n));
+  const x = d3.scaleLinear().domain([0, d3.max(totals) || 1]).range([m.l, W - m.r]);
+  const y = d3.scaleBand().domain(tracks).range([m.t, H - m.b]).padding(0.28);
+  svg.append('g').attr('class','grid').attr('transform',`translate(0,${H - m.b})`)
+    .call(d3.axisBottom(x).ticks(Math.min(8, d3.max(totals))).tickSize(-(H - m.t - m.b)).tickFormat('')).select('.domain').remove();
+  svg.append('g').attr('class','axis').attr('transform',`translate(0,${H - m.b})`)
+    .call(d3.axisBottom(x).ticks(Math.min(8, d3.max(totals))).tickFormat(d3.format('d')));
+  svg.append('g').attr('class','axis').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).tickSize(0)).select('.domain').remove();
+  const tip = d3.select(el).append('div').attr('class','lc-tip').style('display','none');
+  tracks.forEach((t, i) => {
+    let acc = 0;
+    order.forEach((s) => {
+      const r = d.data.find((q) => q.track === t && q.status === s); const n = r ? r.n : 0;
+      if (!n) return;
+      svg.append('rect').attr('x', x(acc)).attr('y', y(t)).attr('width', Math.max(0, x(acc + n) - x(acc) - 1.5))
+        .attr('height', y.bandwidth()).attr('rx', 2).style('fill', window.LC_COLORS[s])
+        .on('pointermove', (ev) => {
+          const [px, py] = d3.pointer(ev, el);
+          tip.style('display', null).style('left', Math.min(px + 12, W - 200) + 'px').style('top', (py + 12) + 'px');
+          tip.selectAll('*').remove();
+          tip.append('div').attr('class','t').text(`${t} · ${s}`);
+          tip.append('div').attr('class','s').text(`${n} task${n === 1 ? '' : 's'}`);
+        })
+        .on('pointerleave', () => tip.style('display','none'));
+      acc += n;
+    });
+    svg.append('text').attr('x', x(acc) + 6).attr('y', y(t) + y.bandwidth() / 2).attr('dy','0.35em')
+      .style('fill','var(--cds-text-secondary)').style('font-size','var(--cds-font-size-caption)').text(totals[i]);
+  });
+});
+</script>
+
+<script>
+// December timeline
+dash.draw('timeline', (el) => {
+  const ms = dash.data('milestones'), ts = dash.data('tasks');
+  el.replaceChildren();
+  if (ms.status !== 'ok' || ts.status !== 'ok') {
+    if (ms.status === 'error' || ts.status === 'error') el.textContent = 'Timeline failed to load.';
+    else el.classList.add('dash-skeleton');
+    return;
+  }
+  el.classList.remove('dash-skeleton');
+  const parse = d3.utcParse('%Y-%m-%d'), fmt = d3.utcFormat('%b %-d');
+  const items = [];
+  ms.data.filter((r) => r.date).forEach((r) => items.push({label: r.milestone, date: parse(r.date), status: r.status, kind: 'Milestone', note: r.result}));
+  ts.data.filter((r) => r.target).forEach((r) => {
+    const same = items.find((i) => i.kind === 'Milestone' && +i.date === +parse(r.target));
+    if (same) { same.label += ` (${r.id})`; return; }
+    items.push({label: `${r.id} ${r.title}`, date: parse(r.target), status: r.status, kind: 'Task', note: r.timing + (r.state ? ' · ' + r.state : '')});
+  });
+  items.sort((a, b) => a.date - b.date || a.kind.localeCompare(b.kind));
+  const W = el.clientWidth || 400, rowH = 30, m = {t: 26, r: 14, b: 20, l: 14};
+  const H = m.t + m.b + rowH * items.length;
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role','img')
+    .attr('aria-label','Timeline of dated La Costa milestones and task targets in December 2026');
+  const x = d3.scaleUtc().domain([Date.UTC(2026,10,30), Date.UTC(2026,11,31)]).range([m.l, W - m.r]);
+  const ticks = [Date.UTC(2026,11,1), Date.UTC(2026,11,8), Date.UTC(2026,11,15), Date.UTC(2026,11,22), Date.UTC(2026,11,29)].map((t) => new Date(t));
+  svg.append('g').attr('class','grid').selectAll('line').data(ticks).join('line')
+    .attr('x1', (d) => x(d)).attr('x2', (d) => x(d)).attr('y1', m.t - 6).attr('y2', H - m.b);
+  svg.append('g').attr('class','axis').selectAll('text').data(ticks).join('text')
+    .attr('x', (d) => x(d)).attr('y', 12).attr('text-anchor', (d, i) => i === 0 ? 'start' : 'middle').text((d) => fmt(d));
+  const now = new Date(); const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+  if (today >= x.domain()[0] && today <= x.domain()[1]) {
+    svg.append('line').attr('x1', x(today)).attr('x2', x(today)).attr('y1', m.t - 6).attr('y2', H - m.b)
+      .style('stroke','var(--cds-chart-reference)').style('stroke-dasharray','4 3');
+  }
+  // Cody out Dec 10–11 band
+  svg.append('rect').attr('x', x(Date.UTC(2026,11,10))).attr('width', x(Date.UTC(2026,11,12)) - x(Date.UTC(2026,11,10)))
+    .attr('y', m.t - 6).attr('height', H - m.b - m.t + 6).style('fill','var(--color-warn)').style('opacity', 0.12);
+  const tip = d3.select(el).append('div').attr('class','lc-tip').style('display','none');
+  items.forEach((it, i) => {
+    const cy = m.t + i * rowH + rowH / 2;
+    const color = it.status === 'Past target' ? 'var(--color-bad)' : 'var(--lc-navy)';
+    const g = svg.append('g');
+    if (it.kind === 'Milestone') {
+      g.append('path').attr('d', d3.symbol(d3.symbolDiamond, 90)()).attr('transform', `translate(${x(it.date)},${cy})`).style('fill', color);
+    } else {
+      g.append('circle').attr('cx', x(it.date)).attr('cy', cy).attr('r', 5).style('fill', color);
+    }
+    const t = g.append('text').attr('y', cy).attr('dy','0.35em').style('fill','var(--color-fg)').style('font-size','var(--cds-font-size-caption)')
+      .text(`${it.label} · ${fmt(it.date)}`);
+    const len = t.node().getComputedTextLength();
+    const right = x(it.date) + 10 + len <= W - m.r;
+    t.attr('x', right ? x(it.date) + 10 : x(it.date) - 10).attr('text-anchor', right ? 'start' : 'end');
+    g.append('rect').attr('x', m.l).attr('y', cy - rowH / 2).attr('width', W - m.l - m.r).attr('height', rowH).style('fill','transparent')
+      .on('pointermove', (ev) => {
+        const [px, py] = d3.pointer(ev, el);
+        tip.style('display', null).style('left', Math.min(px + 12, W - 240) + 'px').style('top', (py + 12) + 'px');
+        tip.selectAll('*').remove();
+        tip.append('div').attr('class','t').text(`${it.kind}: ${it.label}`);
+        tip.append('div').attr('class','s').text(`${fmt(it.date)} · ${it.status}`);
+        tip.append('div').attr('class','s').text(it.note);
+      })
+      .on('pointerleave', () => tip.style('display','none'));
+  });
+  svg.append('text').attr('x', x(Date.UTC(2026,11,11))).attr('y', H - 4).attr('text-anchor','middle')
+    .style('fill','var(--cds-text-secondary)').style('font-size','10px').text('Cody out');
+});
+</script>
+
+<script>
+// Milestones list
+dash.draw('milestones', (el) => {
+  const ms = dash.data('milestones');
+  el.replaceChildren();
+  if (ms.status !== 'ok') { el.textContent = ms.status === 'error' ? 'Milestones failed to load.' : '—'; return; }
+  ms.data.forEach((r) => {
+    const row = document.createElement('div'); row.className = 'lc-ms-row';
+    const a = document.createElement('div');
+    const n = document.createElement('div'); n.className = 'n'; n.textContent = r.milestone;
+    const res = document.createElement('div'); res.className = 'r'; res.textContent = r.result;
+    a.append(n, res);
+    const b = document.createElement('div'); b.className = 'when';
+    const p = document.createElement('span'); p.className = 'lc-pill'; p.style.setProperty('--pc', window.LC_COLORS[r.status]); p.textContent = r.status;
+    const w = document.createElement('div'); w.style.marginTop = '4px'; w.style.color = 'var(--color-fg-muted)'; w.textContent = r.timing;
+    b.append(p, w);
+    row.append(a, b); el.append(row);
+  });
+});
+
+dash.draw('decisions', (el) => {
+  const d = dash.data('decisions');
+  el.replaceChildren();
+  if (d.status !== 'ok') { if (d.status === 'error') { const li = document.createElement('li'); li.textContent = 'Failed to load.'; el.append(li); } return; }
+  d.data.forEach((r) => {
+    const li = document.createElement('li');
+    const a = document.createElement('div'); a.textContent = r.decision;
+    const b = document.createElement('div'); b.className = 'who'; b.textContent = `${r.owner} — ${r.with}`;
+    li.append(a, b); el.append(li);
+  });
+});
+
+dash.draw('goals', (el) => {
+  const g = dash.data('goals');
+  el.replaceChildren();
+  if (g.status !== 'ok') { el.textContent = g.status === 'error' ? 'Goals failed to load.' : '—'; return; }
+  g.data.forEach((r) => {
+    const c = document.createElement('div'); c.className = 'lc-goal';
+    const h = document.createElement('h4'); h.textContent = r.goal;
+    const p = document.createElement('p'); p.textContent = r.success;
+    c.append(h, p); el.append(c);
+  });
+});
+</script>
+
+</div>
+<script>window.__lcRunAll();</script>
+</body>
+</html>
