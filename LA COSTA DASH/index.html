@@ -12,22 +12,22 @@
 html, body { margin:0; }
 body { font-family:'Lato', system-ui, -apple-system, 'Segoe UI', sans-serif; }
 #dash-root {
-  --color-bg:#1E1A15; --color-panel:#28231C; --color-fg:#F3ECE2; --color-fg-muted:#B4A792;
-  --color-border-line:#3D352B; --color-ok:#9BAA6A; --color-warn:#D9A84A; --color-bad:#E0755F;
+  --color-bg:#0b0b0b; --color-panel:#1f1f1f; --color-fg:rgba(255,255,255,.93); --color-fg-muted:rgba(255,255,255,.4);
+  --color-border-line:rgba(255,255,255,.04); --color-ok:#53c556; --color-warn:#e49c06; --color-bad:#f49090;
   --font-anthropic-sans:'Lato', system-ui, sans-serif; --font-anthropic-serif:'Merriweather', Georgia, serif;
   --cds-font-size-caption:12px; --cds-font-size-body:14px; --cds-font-size-heading:17px; --cds-font-size-title:30px;
   --cds-font-weight-medium:700;
   --cds-gap-xs:4px; --cds-gap-sm:8px; --cds-gap-md:14px; --cds-gap-lg:20px; --cds-gap-xl:28px;
   --cds-pad-xs:4px; --cds-pad-sm:8px; --cds-pad-md:12px; --cds-pad-lg:18px; --cds-pad-xl:28px;
   --cds-radius:8px;
-  --cds-text-secondary:#B4A792; --cds-chart-grid:#332C23; --cds-chart-axis:#55493A; --cds-chart-muted:#5B5246; --cds-chart-reference:#F3ECE2;
-  --cds-surface-popover:#2F2921; --cds-border:#4A4033; --cds-shadow-popover:0 4px 16px rgba(0,0,0,.4);
+  --cds-text-secondary:rgba(255,255,255,.57); --cds-chart-grid:rgba(255,255,255,.1); --cds-chart-axis:#383838; --cds-chart-muted:#5e5e5e; --cds-chart-reference:#959595;
+  --cds-surface-popover:#303030; --cds-border:rgba(255,255,255,.04); --cds-shadow-popover:0 8px 24px rgba(0,0,0,.32), 0 2px 6px rgba(0,0,0,.2);
   background:var(--color-bg); color:var(--color-fg); font-size:14px; line-height:1.45;
   padding:clamp(16px, 4vw, 48px); max-width:1400px; margin:0 auto; min-height:100vh; box-sizing:border-box;
 }
 #dash-root:has(.lc.lc-light) { box-shadow:0 0 0 100vmax #FCF8F3; clip-path:inset(0 -100vmax); }
 body:has(.lc.lc-light) { background:#FCF8F3; }
-body:not(:has(.lc.lc-light)) { background:#1E1A15; }
+body:not(:has(.lc.lc-light)) { background:#0b0b0b; }
 .lc-title, .lc-tile .num, .lc-table tr.lc-grp td { font-family:'Josefin Sans', var(--font-anthropic-serif); }
 .dash-select { font:inherit; font-size:13px; color:var(--color-fg); background-color:var(--color-panel); border:1px solid var(--color-border-line); border-radius:6px; padding:6px 10px; }
 .dash-skeleton { color:transparent !important; background:var(--color-border-line); border-radius:4px; }
