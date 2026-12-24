@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#000000">
+<title>Sanford 145 | Owners Portal</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32'/%3E%3Cpath d='M7 25V13l9-6 9 6v12' fill='none' stroke='%23f3eeeb' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/antonio-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/portal.css">
+</head>
+<body>
+<noscript>This portal needs JavaScript to unlock and display the report.</noscript>
+
+<main id="gate" class="gate" hidden>
+  <div class="gate-block">
+    <h1>Sanford 145 MF</h1>
+    <p class="gate-sub">Owners portal</p>
+    <form id="gate-form">
+      <label for="code">Owner passcode</label>
+      <div class="gate-row">
+        <input id="code" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required>
+        <button type="submit">Open report</button>
+      </div>
+      <p id="gate-msg" class="gate-msg" role="alert"></p>
+    </form>
+  </div>
+  <span class="gate-rule" aria-hidden="true"></span>
+  <img class="gate-mark" src="assets/img/brova-wordmark.png" alt="the brova studio" width="236" height="28">
+</main>
+
+<div id="app" hidden></div>
+
+<script src="js/vault.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/portal.js"></script>
+</body>
+</html>
